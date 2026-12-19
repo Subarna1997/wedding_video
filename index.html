@@ -530,6 +530,8 @@ au.addEventListener('loadedmetadata',seekST);au.addEventListener('ended',functio
 try{var src=au.getAttribute('src'),bin=atob(src.slice(src.indexOf(',')+1)),u=new Uint8Array(bin.length);for(var q=0;q<bin.length;q++)u[q]=bin.charCodeAt(q);au.src=URL.createObjectURL(new Blob([u],{type:'audio/mpeg'}))}catch(e){}
 var ended=false;function set(v){on=v}
 function stopMusic(){ended=true;clearInterval(fi);var v=au.volume;fi=setInterval(function(){v=Math.max(0,v-.05);au.volume=v;if(v<=0){clearInterval(fi);au.pause();set(false)}},100)}
+/* Start over: fully reset the track so it always begins at ST, whether it is still playing, faded out or paused. */
+function restartMusic(){clearInterval(fi);ended=false;wasOn=false;wasP=false;set(false);try{au.pause()}catch(e){}au.load()}
 function play(){var p;au.volume=0;if(au.currentTime<ST)seekST();try{p=au.play()}catch(e){}
 function ok(){set(true);clearInterval(fi);var v=0;fi=setInterval(function(){v=Math.min(VOL,v+.04);au.volume=v;if(v>=VOL)clearInterval(fi)},100)}
 if(p&&p.then)p.then(ok,function(){au.volume=VOL;set(false)});else ok()}
@@ -606,9 +608,9 @@ if(p===festPg)startCyc();else clearInterval(cyc);
 var last=n===pg.length-1;pv.disabled=n===0;nx.disabled=last;so.hidden=!last;dots.hidden=last;document.body.classList.toggle('last',last);if(last)hT=setTimeout(function(){document.body.classList.add('haze');stopMusic()},Math.max(3500,(p._end||0)+3000));
 [].forEach.call(dots.children,function(d,i){d.className=i===n?'on':''});
 if(!last)ended=false;arm();if(opened&&!on&&!wasOn&&!ended)play()}
-pv.onclick=function(){show(cur-1,-1)};nx.onclick=function(){show(cur+1,1)};so.onclick=function(){clearInterval(fi);set(false);seekST();show(0,-1)};
+pv.onclick=function(){show(cur-1,-1)};nx.onclick=function(){show(cur+1,1)};so.onclick=function(){restartMusic();show(0,-1)};
 document.addEventListener('keydown',function(e){if(document.body.classList.contains('lock'))return;if(e.key==='ArrowRight')show(cur+1,1);else if(e.key==='ArrowLeft')show(cur-1,-1)});
-var aT;function dwell(p){var b=(p.id==='cdn'?8500:p===festPg?14000:p===detPg?6000:p===pg[0]?4500:3000)+2000;return Math.max(b,(p._end||0)+2800)}
+var aT;function dwell(p){var b=(p.id==='cdn'?8500:p===festPg?14000:p===detPg?6000:p===pg[0]?4500:3000)+2000;return Math.max(b,(p._end||0)+2800)-(p===pg[0]?2000:0)}
 function arm(){clearTimeout(aT);if(cur>=pg.length-1||paused||document.body.classList.contains('lock'))return;aT=setTimeout(function tk(){if(drag||hold||document.hidden){aT=setTimeout(tk,1000);return}show(cur+1,1)},dwell(pg[cur]))}
 var paused=false,wasP=false,px=0,py=0;
 function setPause(v){if(v===paused)return;paused=v;document.body.classList.toggle('paused',v);
