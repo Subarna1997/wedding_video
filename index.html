@@ -427,6 +427,7 @@ body.paused .dcin{animation:none!important;opacity:1!important}
 #det .dd i{background:#ffffff55}#det .dd i.on{background:#fff}
 .bl>span{display:block;white-space:nowrap}.bl>span+span{margin-top:6px;font-size:1.02rem;color:var(--mr2)}@media(max-width:400px){.bl{letter-spacing:.2em}.bl>span+span{font-size:.95rem}}
 #det .dsl:nth-child(3){align-self:center;width:fit-content;min-width:min(100%,270px);max-width:100%}
+.fitm .pi *{transform:none!important;translate:none!important;rotate:none!important;scale:none!important}
 </style></head>
 <body class="lock">
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="lo" viewBox="0 0 54 34"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M27 4C20 12 20 22 27 30C34 22 34 12 27 4Z"/><path d="M26 30C16 28 9 21 8 12C17 13 24 19 26 30ZM28 30C38 28 45 21 46 12C37 13 30 19 28 30Z"/><path d="M24 31C12 32 4 28 1 22C10 20 20 24 24 31ZM30 31C42 32 50 28 53 22C44 20 34 24 30 31Z"/></g></symbol></svg>
@@ -580,10 +581,19 @@ var pg=[].slice.call(document.querySelectorAll('main>header,main>section')),cur=
 pg.forEach(function(p){p.classList.add('pg');var w=document.createElement('div');w.className='pi';[].slice.call(p.childNodes).forEach(function(k){if(!(k.nodeType===1&&k.classList.contains('mand')))w.appendChild(k)});p.appendChild(w)});
 var dots=$('dots'),pv=$('pv'),nx=$('nx'),so=$('so'),hT;
 pg.forEach(function(){dots.appendChild(document.createElement('i'))});
+function fit(p){var pi=p&&p.querySelector('.pi');if(!pi||!p.classList.contains('on'))return;
+var cs=getComputedStyle(p),A=p.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+function ms(){p.classList.add('fitm');var t=pi.style.transform;pi.style.transform='none';var h=Math.max(pi.scrollHeight,pi.offsetHeight);pi.style.transform=t;p.classList.remove('fitm');return h}
+pi.style.width='';pi.style.transform='';var H=ms(),r=1;
+if(H>A+1){r=Math.max(.5,A/H);for(var k=0;k<6;k++){pi.style.width=(100/r)+'%';H=ms();var nr=Math.max(.5,Math.min(1,A/H));if(Math.abs(nr-r)<.004){r=nr;break}r=nr}
+pi.style.width=(100/r)+'%';H=ms();var dy=Math.max(0,(A-H*r)/2);pi.style.transformOrigin='0 0';pi.style.transform='translateY('+dy+'px) scale('+r+')'}
+p.style.overflowY=(H*r<=A+2)?'hidden':'auto'}
+addEventListener('resize',function(){fit(pg[cur])});addEventListener('orientationchange',function(){setTimeout(function(){fit(pg[cur])},300)});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){fit(pg[cur])});
 function show(n,dir){if(n<0||n>=pg.length)return;var p=pg[n];clearTimeout(hT);document.body.classList.remove('haze');if(paused)setPause(false);
 pg.forEach(function(q,i){q.classList.toggle('on',i===n)});
 if(p===pg[0]||p.id==='fin'){p.classList.remove('go');void p.offsetWidth;p.classList.add('go')}
-p.style.setProperty('--dx',(dir<0?-40:40)+'px');p.style.setProperty('--ry',(dir<0?12:-12)+'deg');p.scrollTop=0;cur=n;
+p.style.setProperty('--dx',(dir<0?-40:40)+'px');p.style.setProperty('--ry',(dir<0?12:-12)+'deg');p.scrollTop=0;cur=n;fit(p);setTimeout(function(){fit(p)},700);setTimeout(function(){fit(p)},2000);
 var items=[].slice.call(p.querySelectorAll('.rv'));items.forEach(function(e){e.classList.remove('in')});void p.offsetWidth;
 if(p===detPg)ds.forEach(function(d){d.classList.remove('on')});
 var t=150;items.forEach(function(e){(function(e,t0){setTimeout(function(){e.classList.add('in')},t0)})(e,t);
@@ -609,7 +619,7 @@ document.addEventListener('click',function(e){var b=document.body.classList;if(b
 document.addEventListener('keydown',function(e){var b=document.body.classList;if(e.key===' '&&!b.contains('lock')&&!b.contains('last')&&!e.target.closest('a,button')){e.preventDefault();setPause(!paused)}});
 show(0,1);
 function nm(){var h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}h=h.replace(/[-_+]+/g,' ').replace(/[^\p{L}\p{N} .'’]/gu,'').replace(/\s+/g,' ').trim().slice(0,60).replace(/(^|\s)(\p{L})/gu,function(m,a,b){return a+b.toUpperCase()});$('gn').textContent=h||'Family & Friends';splitEl($('gn'))}
-nm();addEventListener('hashchange',nm);
+nm();addEventListener('hashchange',function(){nm();fit(pg[cur])});
 
 (function(){
 var pal=['#6b8e23','#7b3fb8','#f5b301','#a8182e','#2a5bd7','#7b3fb8'];
